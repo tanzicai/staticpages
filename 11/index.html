@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI导游 · 数字展馆与景区导览资源库 | 地理学院旅游管理学科大模型</title>
+<style>
+:root{
+  --bg0:#0a1b45;--bg1:#0c2a6b;--bg2:#123a8f;
+  --cyan:#4fd8ff;--blue:#3b9cff;--gold:#ffd166;
+  --text:#eaf3ff;--muted:#a9c4ee;
+  --card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);
+  --line:rgba(120,190,255,.25);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  color:var(--text);background:var(--bg0);line-height:1.6;
+}
+button,input,select{font-family:inherit;font-size:14px;color:inherit}
+a{color:var(--cyan)}
+.bg{
+  position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(900px 500px at 85% 10%,rgba(70,160,255,.35),transparent 60%),
+    radial-gradient(700px 400px at 10% 30%,rgba(60,220,255,.18),transparent 60%),
+    linear-gradient(160deg,#0a1b45 0%,#0c2a6b 45%,#0a1e4f 100%);
+}
+.bg svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ===== 顶部导航（沿用大模型主页样式） ===== */
+.nav{
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(8,24,64,.72);border-bottom:1px solid var(--line);
+}
+.nav .wrap{display:flex;align-items:center;height:64px;gap:40px}
+.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.logo .ring{width:38px;height:38px;border-radius:50%;border:2px solid #cfe6ff;display:grid;place-items:center;font-weight:700;font-size:15px;color:#cfe6ff}
+.logo b{display:block;font-size:18px;letter-spacing:2px;line-height:1.1}
+.logo small{font-size:10px;color:#c9dcff;letter-spacing:.5px}
+.menu{display:flex;gap:36px;margin-left:auto}
+.menu a{color:#dcecff;text-decoration:none;font-size:15px;padding:4px 2px;position:relative}
+.menu a.on{color:#fff;font-weight:600}
+.menu a.on::after{content:"";position:absolute;left:0;right:0;bottom:-19px;height:3px;background:var(--cyan);border-radius:2px}
+.menu a:hover{color:var(--cyan)}
+.user{display:flex;align-items:center;gap:8px;font-size:14px;color:#dcecff}
+.user i{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ffd27a,#ff9a5a);display:grid;place-items:center;font-style:normal;font-weight:700;color:#3a2200;font-size:13px}
+
+/* ===== 页头 ===== */
+.hero{position:relative;padding:44px 0 30px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crumb a{color:var(--muted);text-decoration:none}
+.crumb a:hover{color:var(--cyan)}
+.crumb .sep{opacity:.6}
+.crumb .cur{color:var(--cyan)}
+.agent-tag{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(79,216,255,.12);border:1px solid rgba(79,216,255,.45);font-size:13px;color:#bdf0ff;margin-left:6px}
+.agent-tag i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#5ad8ff,#2f7bff);display:grid;place-items:center;font-style:normal}
+.hero h1{font-size:34px;font-weight:700;letter-spacing:1px;line-height:1.25}
+.hero h1 span{background:linear-gradient(90deg,#8fe6ff,#c9b6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .en{font-size:12px;letter-spacing:2px;color:#9fc0f5;text-transform:uppercase;margin-top:4px}
+.hero p.desc{margin-top:14px;max-width:820px;color:var(--muted);font-size:15px}
+.stats{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap}
+.stat{flex:1;min-width:160px;padding:14px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--blue))}
+.stat b{font-size:26px;color:var(--cyan);font-weight:700;line-height:1.1}
+.stat b em{font-style:normal;font-size:13px;color:var(--muted);margin-left:4px}
+.stat span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+
+/* ===== 工具栏 ===== */
+.toolbar{position:sticky;top:64px;z-index:40;background:rgba(8,24,64,.85);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0 22px;display:grid;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dcecff;cursor:pointer;transition:.2s}
+.tab:hover{border-color:var(--cyan);color:var(--cyan)}
+.tab.on{background:linear-gradient(90deg,#37b6ff,#2f7bff);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(60,160,255,.35)}
+.tab small{opacity:.8;margin-left:6px}
+.search{position:relative;flex:1;min-width:220px}
+.search input{width:100%;padding:9px 12px 9px 38px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;outline:none}
+.search input::placeholder{color:#8fb0e6}
+.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(79,216,255,.15)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:#8fb0e6}
+.sel{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;outline:none;cursor:pointer}
+.sel option{background:#0c2a6b}
+.chip{padding:6px 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:#cfe2ff;cursor:pointer;font-size:13px;transition:.15s}
+.chip:hover{border-color:var(--cyan);color:var(--cyan)}
+.chip.on{border-style:solid;border-color:var(--cyan);background:rgba(79,216,255,.18);color:#fff}
+.lbl{font-size:13px;color:var(--muted);margin-right:2px}
+.spacer{flex:1}
+.count{font-size:13px;color:var(--muted)}
+.count b{color:var(--cyan)}
+.ghost{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dcecff;cursor:pointer;transition:.2s}
+.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.viewtoggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.viewtoggle button{padding:8px 12px;background:transparent;border:0;color:#cfe2ff;cursor:pointer}
+.viewtoggle button.on{background:rgba(79,216,255,.2);color:#fff}
+
+/* ===== 卡片网格 ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.grid.list{grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;display:flex;flex-direction:column;animation:up .4s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-4px);border-color:rgba(79,216,255,.7);box-shadow:0 14px 40px rgba(20,80,200,.35)}
+.cover{height:150px;position:relative;display:grid;place-items:center;overflow:hidden}
+.cover svg.icon{width:84px;height:84px;fill:rgba(255,255,255,.92);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));transition:transform .3s}
+.card:hover .cover svg.icon{transform:scale(1.08)}
+.cover .pattern{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.cover .cat{position:absolute;left:12px;top:12px;font-size:11px;letter-spacing:1px;padding:3px 9px;border-radius:999px;background:rgba(0,20,60,.55);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(6px)}
+.cover .src{position:absolute;right:12px;top:12px;font-size:11px;padding:3px 9px;border-radius:999px}
+.src.official{background:rgba(79,216,255,.9);color:#03204f;font-weight:700}
+.src.third{background:rgba(255,209,102,.92);color:#3a2600;font-weight:700}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title h3{font-size:18px;font-weight:700}
+.loc{font-size:12px;color:var(--muted);white-space:nowrap}
+.desc{font-size:13.5px;color:#c7dafb;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:6px;background:rgba(79,216,255,.12);color:#aee6ff;border:1px solid rgba(79,216,255,.3)}
+.tag.gold{background:rgba(255,209,102,.12);color:#ffd166;border-color:rgba(255,209,102,.35)}
+.tag.cq{background:rgba(255,120,120,.16);color:#ffb3b3;border-color:rgba(255,120,120,.45)}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px}
+.links{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:0;cursor:pointer;font-size:13px;font-weight:600;text-decoration:none;transition:.2s}
+.btn.pri{background:linear-gradient(90deg,#37b6ff,#2f7bff);color:#fff;box-shadow:0 6px 16px rgba(60,160,255,.35)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sec{background:rgba(255,255,255,.08);color:#dcecff;border:1px solid var(--line)}
+.btn.sec:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.gold{background:linear-gradient(90deg,#ffd166,#ff9f43);color:#3a2600}
+/* 列表视图 */
+.grid.list .card{flex-direction:row}
+.grid.list .cover{width:190px;height:auto;min-height:150px;flex:none}
+.grid.list .desc{-webkit-line-clamp:2}
+.grid.list .body{padding:16px 20px}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+.empty b{display:block;font-size:18px;color:#fff;margin-bottom:8px}
+
+/* ===== 弹窗 ===== */
+.mask{position:fixed;inset:0;background:rgba(3,10,30,.72);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex}
+.modal{width:min(980px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0f2f73,#0a1e4f);border:1px solid rgba(79,216,255,.4);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:up .3s ease}
+.mhead{display:flex;align-items:center;gap:18px;padding:22px 26px 18px;border-bottom:1px solid var(--line)}
+.mhead .cov{width:86px;height:86px;border-radius:16px;display:grid;place-items:center;flex:none}
+.mhead .cov svg{width:50px;height:50px;fill:rgba(255,255,255,.95)}
+.mhead h2{font-size:24px}
+.mhead .loc{font-size:13px;color:var(--muted)}
+.mhead p{font-size:14px;color:#c7dafb;margin-top:6px}
+.x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dcecff;cursor:pointer;font-size:18px;flex:none}
+.x:hover{border-color:var(--cyan);color:var(--cyan)}
+.mbody{padding:20px 26px 26px;display:grid;grid-template-columns:1fr 1.25fr;gap:22px}
+.panel{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h4{font-size:13px;letter-spacing:1px;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h4::before{content:"";width:4px;height:14px;background:var(--cyan);border-radius:2px}
+.linklist{display:flex;flex-direction:column;gap:10px}
+.linkitem{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid transparent;transition:.2s}
+.linkitem:hover{border-color:rgba(79,216,255,.6)}
+.linkitem .ic{width:34px;height:34px;border-radius:9px;background:rgba(79,216,255,.16);display:grid;place-items:center;flex:none}
+.linkitem .ic svg{width:18px;height:18px;fill:var(--cyan)}
+.linkitem b{display:block;font-size:14px}
+.linkitem small{font-size:11.5px;color:#8fb0e6;word-break:break-all}
+.linkitem .btn{margin-left:auto;flex:none}
+.note{margin-top:14px;font-size:13px;color:#ffe6a8;background:rgba(255,209,102,.1);border:1px dashed rgba(255,209,102,.45);border-radius:10px;padding:10px 12px}
+.note.blue{color:#bfe9ff;background:rgba(79,216,255,.1);border-color:rgba(79,216,255,.45)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{color:#fff}
+.preview{margin-top:14px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:none}
+.preview.show{display:block}
+.preview iframe{width:100%;height:460px;border:0;background:#fff;display:block}
+.preview .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(0,20,60,.6);font-size:12px;color:var(--muted)}
+@media (max-width:900px){.mbody{grid-template-columns:1fr}.menu{display:none}.grid.list .card{flex-direction:column}.grid.list .cover{width:100%;height:150px}}
+
+/* ===== 底部板块 ===== */
+.section{margin:54px 0 0}
+.sec-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sec-h h2{font-size:24px}
+.sec-h h2::before{content:"";display:inline-block;width:6px;height:22px;background:linear-gradient(180deg,var(--cyan),var(--blue));border-radius:3px;margin-right:12px;vertical-align:-3px}
+.sec-h span{color:var(--muted);font-size:13px}
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.sc{padding:20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:.2s}
+.sc:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.sc .num{font-size:12px;color:var(--cyan);letter-spacing:2px}
+.sc h3{font-size:17px;margin:6px 0 8px}
+.sc p{font-size:13.5px;color:#c7dafb}
+.sc .rel{margin-top:12px;font-size:12px;color:#8fb0e6}
+.sc .rel a{color:var(--cyan);text-decoration:none;margin-right:8px;cursor:pointer}
+.gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.gap{padding:16px 18px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,209,102,.45)}
+.gap b{font-size:16px}
+.gap span{display:block;font-size:12.5px;color:#ffe6a8;margin-top:4px}
+footer{margin-top:60px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.top{position:fixed;right:24px;bottom:24px;z-index:60}
+</style>
+</head>
+<body>
+<div class="bg">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <path d="M0 620 C200 560 320 640 480 600 C650 560 760 470 930 500 C1100 530 1250 620 1440 580 L1440 900 L0 900 Z" fill="rgba(40,100,200,.18)"/>
+  <path d="M0 700 C240 650 380 720 560 690 C740 660 880 580 1060 610 C1240 640 1340 700 1440 680 L1440 900 L0 900 Z" fill="rgba(60,140,255,.14)"/>
+  <path d="M900 80 L1440 60" stroke="rgba(190,230,255,.5)" stroke-width="1.5"/>
+  <path d="M900 120 L1440 100" stroke="rgba(190,230,255,.3)" stroke-width="1"/>
+  <rect x="1120" y="70" width="34" height="26" rx="6" fill="rgba(220,240,255,.75)"/>
+  <line x1="1137" y1="60" x2="1137" y2="70" stroke="rgba(220,240,255,.75)" stroke-width="2"/>
+  <g fill="none" stroke="rgba(79,216,255,.15)" stroke-width="1">
+    <path d="M-50 200 C300 120 600 260 900 180 S1300 120 1500 200"/>
+    <path d="M-50 250 C300 170 600 310 900 230 S1300 170 1500 250"/>
+    <path d="M-50 300 C300 220 600 360 900 280 S1300 220 1500 300"/>
+  </g>
+</svg>
+</div>
+
+<!-- 顶部导航 -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="logo" href="#" onclick="return false">
+      <span class="ring">重师</span>
+      <span><b>重庆师范大学</b><small>CHONGQING NORMAL UNIVERSITY</small></span>
+    </a>
+    <div class="menu">
+      <a href="#" onclick="return false">首页</a>
+      <a href="#" onclick="return false">智能助教</a>
+      <a href="#" onclick="return false">实验实训</a>
+      <a href="#" class="on" onclick="return false">教师中心</a>
+      <a href="#" onclick="return false">科研训练</a>
+    </div>
+    <div class="user"><i>曾</i>曾令瑶</div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="crumb">
+    <a href="#" onclick="goHome(event)">首页</a><span class="sep">/</span>
+    <a href="#" onclick="goHome(event)">智能应用场景</a><span class="sep">/</span>
+    <span class="cur">六大智能体</span><span class="sep">/</span>
+    <span class="agent-tag"><i>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+    </i>AI导游 · 智能体二级页</span>
+  </div>
+  <h1>数字展馆 <span>·</span> 云游中国</h1>
+  <div class="en">AI Tour Guide · Online Museums, Panoramic Halls & Digital Scenic Maps</div>
+  <p class="desc">汇集国内官方线上数字展馆、360°全景展厅与景区数字地图，按“石窟与遗产地 / 博物馆展厅 / 景区数字地图 / 聚合入口”四类整理，支持按地区、功能筛选与搜索，点击卡片查看全部入口、窗口内预览或新窗口进入体验。链接于 2026-11-29 实测可访问。</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main class="wrap">
+  <!-- 工具栏 -->
+  <section class="toolbar">
+    <div class="row">
+      <div class="tabs" id="tabs"></div>
+      <div class="spacer"></div>
+      <button class="ghost" onclick="randomPick()">🎲 随机云游一处</button>
+      <button class="ghost" onclick="resetFilters()">↺ 重置筛选</button>
+      <div class="viewtoggle">
+        <button id="vGrid" class="on" onclick="setView('grid')">▦ 卡片</button>
+        <button id="vList" onclick="setView('list')">☰ 列表</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+        <input id="q" type="search" placeholder="搜索：洞窟、博物馆、景区、全景、小程序、壁画、青铜…" oninput="state.q=this.value;render()">
+      </div>
+      <select class="sel" id="region" onchange="state.region=this.value;render()"></select>
+      <select class="sel" id="sort" onchange="state.sort=this.value;render()">
+        <option value="cat">按类别排序</option>
+        <option value="name">按名称排序</option>
+        <option value="links">按入口数量排序</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="row">
+      <span class="lbl">功能：</span><span id="feats"></span>
+    </div>
+  </section>
+
+  <!-- 卡片 -->
+  <section class="grid" id="grid"></section>
+
+  <!-- 教学场景 -->
+  <section class="section">
+    <div class="sec-h"><h2>AI导游 × 数字展馆：教学应用场景</h2><span>面向医学实验技术教学之外的地理学院旅游管理专业实训、教研与科研训练</span></div>
+    <div class="scene">
+      <div class="sc"><div class="num">场景 01</div><h3>虚拟导游讲解实训</h3><p>学生进入洞窟或展厅全景，撰写并录制分段讲解词，由 AI导游智能体从准确性、表达、互动三个维度点评。</p><div class="rel">推荐资源：<a onclick="openBy('dunhuang')">数字敦煌</a><a onclick="openBy('gugong')">全景故宫</a><a onclick="openBy('dazu')">全景大足</a></div></div>
+      <div class="sc"><div class="num">场景 02</div><h3>旅游线路数字踩点</h3><p>借助景区官方数字地图与全景导览完成“云踩点”，设计两日游线路并测算游览时长、动线与讲解节点。</p><div class="rel">推荐资源：<a onclick="openBy('huangshan')">黄山地图</a><a onclick="openBy('pingyao')">VR逛平遥</a><a onclick="openBy('xihu')">西湖全景</a></div></div>
+      <div class="sc"><div class="num">场景 03</div><h3>文旅 IP 与文创二创</h3><p>利用可下载的开放素材库与高清文物影像，完成文创产品设计、数字海报与短视频创作。</p><div class="rel">推荐资源：<a onclick="openBy('dunhuang')">敦煌开放素材库</a><a onclick="openBy('gugong')">数字文物库</a></div></div>
+      <div class="sc"><div class="num">场景 04</div><h3>数字景区运营分析</h3><p>横向比较各景区数字化形态（全景 / 小程序 / 数字孪生 / 云展览），撰写数字化运营评估报告。</p><div class="rel">推荐资源：<a onclick="openBy('dazu')">大足数字孪生</a><a onclick="openBy('chinavr')">中国VR游</a><a onclick="openBy('720')">720云文旅</a></div></div>
+    </div>
+  </section>
+
+  <!-- 资源缺口 -->
+  <section class="section">
+    <div class="sec-h"><h2>暂无稳定官方网页入口的热门景区</h2><span>线上入口主要落在微信小程序 / 公众号或第三方全景平台，课堂使用建议提前准备录屏或截图</span></div>
+    <div class="gaps">
+      <div class="gap"><b>布达拉宫</b><span>以微信小程序 / 第三方全景平台为主</span></div>
+      <div class="gap"><b>九寨沟</b><span>以微信小程序 / 第三方全景平台为主</span></div>
+      <div class="gap"><b>张家界</b><span>以微信小程序 / 第三方全景平台为主</span></div>
+      <div class="gap"><b>丽江古城</b><span>以微信小程序 / 第三方全景平台为主</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>重庆师范大学 地理学院 · 旅游管理学科大模型 · AI导游智能体</span>
+    <span>链接实测日期：2026-11-29 · 部分景区网站对脚本访问做拦截，浏览器打开正常</span>
+  </footer>
+</main>
+
+<button class="ghost top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 顶部</button>
+
+<!-- 详情弹窗 -->
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const CATS = ['石窟与大型遗产地','博物馆线上展厅','景区数字地图与全景导览','聚合入口'];
+const FEATS = ['720°全景','VR/3D','数字地图','语音讲解','微信小程序/App','素材可下载','手机友好'];
+
+const ICON = {
+  cave:'<path d="M6 44V22a10 10 0 0 1 20 0v22zm0 0h20M26 44V14a12 12 0 0 1 24 0v30zm0 0h24M50 44V24a9 9 0 0 1 18 0v20zm0 0h18" stroke="rgba(255,255,255,.95)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 26h16M30 34h16" stroke="rgba(255,255,255,.6)" stroke-width="3"/>',
+  palace:'<path d="M8 26h48l-6-8H14z"/><path d="M12 18Q32 2 52 18z"/><rect x="12" y="28" width="4" height="20"/><rect x="24" y="28" width="4" height="20"/><rect x="36" y="28" width="4" height="20"/><rect x="48" y="28" width="4" height="20"/><rect x="6" y="48" width="52" height="5"/><rect x="30" y="30" width="4" height="4"/>',
+  museum:'<path d="M30 6 6 20h48z"/><rect x="8" y="22" width="44" height="3"/><rect x="10" y="27" width="4" height="18"/><rect x="20" y="27" width="4" height="18"/><rect x="30" y="27" width="4" height="18"/><rect x="40" y="27" width="4" height="18"/><rect x="50" y="27" width="4" height="18"/><rect x="6" y="47" width="48" height="5"/><rect x="4" y="54" width="52" height="4"/>',
+  mountain:'<path d="M2 50 20 16l10 18 8-12 18 28z"/><path d="M14 30h16M34 28h12" stroke="rgba(20,60,140,.6)" stroke-width="2" fill="none"/><circle cx="46" cy="12" r="5"/>',
+  lake:'<path d="M4 40q7-6 14 0t14 0 14 0 14 0v14H4z"/><path d="M14 40V30h36v10" stroke="rgba(255,255,255,.95)" stroke-width="3" fill="none"/><path d="M20 40v-6M28 40v-6M36 40v-6M44 40v-6" stroke="rgba(255,255,255,.95)" stroke-width="3"/><circle cx="44" cy="14" r="7"/><path d="M6 20q6-6 12 0M14 12q6-6 12 0" stroke="rgba(255,255,255,.7)" stroke-width="2" fill="none"/>',
+  map:'<path d="M14 10 6 14v40l8-4 16 4 16-4 8 4V14l-8-4-16 4z"/><path d="M22 10v40M38 14v40" stroke="rgba(20,60,140,.6)" stroke-width="2"/><circle cx="30" cy="28" r="6" fill="#ffd166"/>',
+  grid:'<rect x="8" y="8" width="16" height="16" rx="3"/><rect x="28" y="8" width="16" height="16" rx="3"/><rect x="48" y="8" width="8" height="16" rx="3"/><rect x="8" y="28" width="16" height="16" rx="3"/><rect x="28" y="28" width="16" height="16" rx="3"/><rect x="48" y="28" width="8" height="16" rx="3"/><rect x="8" y="48" width="56" height="6" rx="3"/>',
+  bronze:'<path d="M18 8h24l8 10v18L30 56 10 36V18z"/><rect x="18" y="22" width="9" height="5" fill="rgba(20,60,140,.8)"/><rect x="33" y="22" width="9" height="5" fill="rgba(20,60,140,.8)"/><rect x="26" y="38" width="8" height="3" fill="rgba(20,60,140,.8)"/>'
+};
+const GRAD = {
+  '石窟与大型遗产地':['#7a4a1e','#c98a3a'],
+  '博物馆线上展厅':['#1b3f8f','#2a7bd6'],
+  '景区数字地图与全景导览':['#0f6b6b','#2fc1a8'],
+  '聚合入口':['#3b2a7a','#7a5cff']
+};
+const PATTERNS = [
+  '<circle cx="20" cy="30" r="2"/><circle cx="60" cy="18" r="1.5"/><circle cx="100" cy="40" r="2.5"/><circle cx="150" cy="22" r="1.5"/><circle cx="200" cy="36" r="2"/><circle cx="250" cy="16" r="1.5"/><circle cx="290" cy="42" r="2"/>',
+  '<path d="M0 60 40 20 80 60 120 20 160 60 200 20 240 60 280 20 320 60" fill="none" stroke="#fff" stroke-width="1.5"/>',
+  '<rect x="20" y="20" width="26" height="26" rx="4"/><rect x="120" y="40" width="26" height="26" rx="4"/><rect x="220" y="15" width="26" height="26" rx="4"/><rect x="280" y="45" width="26" height="26" rx="4"/>'
+];
+
+// ======== 数据（来源：2026-11-29 实测整理） ========
+const DATA = [
+ {id:'dunhuang',name:'敦煌莫高窟',region:'甘肃',place:'甘肃 · 敦煌',cat:CATS[0],src:'official',icon:'cave',
+  feats:['720°全景','VR/3D','素材可下载','手机友好'],
+  summary:'数字敦煌资源库 30 个洞窟 720° 全景漫游；超时空参与式“数字藏经洞”；藏经洞文物数据库；开放素材库可下载二次创作。',
+  teach:'讲解词创作、壁画临摹与文创二创、石窟艺术专题研学',
+  links:[
+    {t:'数字敦煌资源库',u:'https://www.e-dunhuang.com',d:'30 个洞窟 720° 全景漫游'},
+    {t:'数字藏经洞',u:'https://dlc.e-dunhuang.com',d:'超时空参与式体验'},
+    {t:'藏经洞文物数据库',u:'https://cave17.e-dunhuang.com',d:'文物检索'},
+    {t:'开放素材库',u:'https://ip.e-dunhuang.com',d:'可下载，用于二次创作'}]},
+ {id:'gugong',name:'故宫博物院',region:'北京',place:'北京 · 景山',cat:CATS[0],src:'official',icon:'palace',
+  feats:['720°全景','VR/3D','语音讲解','素材可下载','手机友好'],
+  summary:'全景故宫各宫殿 360° 实景 + 语音讲解；V故宫多主题数字展；数字文物库 15 万件高清影像。',
+  teach:'古建导览讲解、文物数字化案例、宫廷文化课程',
+  links:[
+    {t:'全景故宫',u:'https://pano.dpm.org.cn',d:'各宫殿 360° 实景 + 语音讲解'},
+    {t:'V故宫',u:'https://www.dpm.org.cn/vr/index.html',d:'多主题数字展'},
+    {t:'数字文物库',u:'https://digicol.dpm.org.cn',d:'15 万件高清影像'}]},
+ {id:'longmen',name:'龙门石窟',region:'河南',place:'河南 · 洛阳',cat:CATS[0],src:'official',icon:'cave',
+  feats:['720°全景','VR/3D','微信小程序/App'],
+  summary:'研究院官网“数字龙门”入口，原“全景龙门”虚拟游览；微信小程序“云上龙门”含流散文物数据聚合展 VR 展厅。',
+  teach:'石窟艺术对比、流散文物数字化回归案例',
+  links:[
+    {t:'数字龙门（研究院官网）',u:'https://www.lmskyjy.cn',d:'官方数字入口'},
+    {t:'全景龙门',u:'http://www.lmsk.org.cn',d:'原虚拟游览入口'}],
+  note:'另有微信小程序“云上龙门”，含流散文物数据聚合展的 VR 展厅，需在微信中搜索使用。'},
+ {id:'yungang',name:'云冈石窟',region:'山西',place:'山西 · 大同',cat:CATS[0],src:'official',icon:'cave',
+  feats:['720°全景','VR/3D','手机友好'],
+  summary:'百度百科·云冈石窟全景博物馆，洞窟 3D 全景漫游。',
+  teach:'北魏造像艺术、石窟数字化保护',
+  links:[{t:'云冈石窟全景博物馆',u:'https://baike.baidu.com/museum/yungang',d:'洞窟 3D 全景漫游'}],
+  note:'官方站 www.yungang.org 目前访问不稳定，建议直接使用全景博物馆入口。'},
+ {id:'dazu',name:'大足石刻',region:'重庆',place:'重庆 · 大足',cat:CATS[0],src:'official',icon:'cave',cq:true,
+  feats:['720°全景','VR/3D','微信小程序/App','手机友好'],
+  summary:'数字博物馆“全景大足”VR 云游宝顶山、北山、南山、石门山、石篆山五山，“大宝楼阁”文物 3D 展示；“云游·大足石刻”App 数字孪生景区可切换季节天气。',
+  teach:'重庆本地文化遗产课程、数字孪生景区案例、世界遗产讲解实训',
+  links:[{t:'全景大足 · 大足石刻数字博物馆',u:'https://www.dzskyjy.cn/web/column/col5008981.html',d:'五山 VR 云游 + 大宝楼阁 3D'}],
+  note:'另有“云游·大足石刻”App：数字孪生景区，可切换季节与天气。重庆本地资源，适合作为就近实训案例。'},
+
+ {id:'guobo',name:'中国国家博物馆',region:'北京',place:'北京 · 东城',cat:CATS[1],src:'official',icon:'museum',
+  feats:['720°全景','手机友好'],
+  summary:'数字展厅 90 余个虚拟展厅，网上展厅汇总页可按主题逐一进入。',
+  teach:'中国通史展线设计、策展逻辑分析',
+  links:[
+    {t:'数字展厅',u:'https://www.chnmuseum.cn/Portals/0/web/vr/index.html',d:'90 余个虚拟展厅'},
+    {t:'网上展厅汇总页',u:'https://www.chnmuseum.cn/zl/wszl/index.shtml',d:'按展览选择进入'}]},
+ {id:'shangbo',name:'上海博物馆',region:'上海',place:'上海 · 人民广场',cat:CATS[1],src:'official',icon:'museum',
+  feats:['720°全景','VR/3D'],
+  summary:'“云游上博”全景展厅，含常展与特展，提供 Web3D 三维虚拟展厅。',
+  teach:'特展策展研究、Web3D 虚拟展厅体验评估',
+  links:[{t:'云游上博',u:'https://www.shanghaimuseum.net/mu/frontend/pg/display/gallery',d:'常展 + 特展全景，含 Web3D 展厅'}]},
+ {id:'sxhm',name:'陕西历史博物馆',region:'陕西',place:'陕西 · 西安',cat:CATS[1],src:'official',icon:'museum',
+  feats:['720°全景','VR/3D'],
+  summary:'“陕西古代文明”第一展厅 360° 全景；云展览总入口含唐墓壁画、昭陵壁画等数字展。',
+  teach:'壁画专题研究、周秦汉唐文化讲解实训',
+  links:[
+    {t:'陕西古代文明 · 第一展厅',u:'https://oe.sxhm.com/gdwm/spg.html?m=2047118557585739776',d:'360° 全景'},
+    {t:'云展览总入口',u:'https://www.sxhm.com/online1.html',d:'唐墓壁画、昭陵壁画等数字展'}]},
+ {id:'suzhou',name:'苏州博物馆',region:'江苏',place:'江苏 · 苏州',cat:CATS[1],src:'official',icon:'museum',
+  feats:['720°全景'],
+  summary:'新馆全景漫游，含忠王府，可点选展厅逐层走。',
+  teach:'园林建筑导览、贝聿铭建筑作品赏析',
+  links:[{t:'新馆全景漫游',u:'https://www.szmuseum.com/0pano/new/pano/index.html',d:'含忠王府，逐层点选展厅'}]},
+ {id:'bmy',name:'秦始皇帝陵博物院',region:'陕西',place:'陕西 · 西安',cat:CATS[1],src:'official',icon:'bronze',
+  feats:['720°全景','VR/3D'],
+  summary:'“数字展示”栏目：全景兵马俑、平天下展、四海一虚拟展示。',
+  teach:'遗产地数字化展示、秦文化专题讲解',
+  links:[{t:'数字展示',u:'https://www.bmy.com.cn/put_on_display.html',d:'全景兵马俑 / 平天下展 / 四海一'}]},
+ {id:'sanxingdui',name:'三星堆博物馆',region:'四川',place:'四川 · 广汉',cat:CATS[1],src:'official',icon:'bronze',
+  feats:['720°全景','VR/3D'],
+  summary:'官网数字展览 + 云展厅 VR 直连入口。',
+  teach:'古蜀文明讲解、考古新发现传播',
+  links:[
+    {t:'官网数字展览',u:'https://www.sxd.cn/#/exhibition#digital',d:'官方数字展览'},
+    {t:'云展厅 VR',u:'https://virms.sxd.cn/sxdms-pano/#/pano',d:'全景直连'}]},
+ {id:'hubei',name:'湖北省博物馆',region:'湖北',place:'湖北 · 武汉',cat:CATS[1],src:'official',icon:'museum',
+  feats:['VR/3D','手机友好'],
+  summary:'“极目楚天——湖北历史文化陈列”云展览，1.6 万件文物、厘米级复刻；曾侯乙、越王勾践剑等六大 VR 全景展。',
+  teach:'厘米级复刻技术分析、荆楚文化专题',
+  links:[{t:'极目楚天 云展览',u:'https://houseoss.4dkankan.com/project/hubeiMuseum/JMCTHome/index.html',d:'1.6 万件文物、厘米级复刻'}],
+  note:'曾侯乙、越王勾践剑等六大 VR 全景展位于官网“展览—虚拟展览”板块；云展览托管于第三方技术平台，内容为馆方官方出品。'},
+ {id:'henan',name:'河南博物院',region:'河南',place:'河南 · 郑州',cat:CATS[1],src:'official',icon:'museum',
+  feats:['720°全景','VR/3D'],
+  summary:'线上展览 + 虚拟展厅，含玛雅文明大展 VR。',
+  teach:'中原文明讲解、跨国特展 VR 体验',
+  links:[
+    {t:'线上展览',u:'https://www.chnmus.net/ch/exhibitions/online/index.html',d:'线上展览列表'},
+    {t:'虚拟展厅',u:'https://www.chnmus.net/ch/exhibitions/virtual/index.html',d:'含玛雅文明大展 VR'}]},
+ {id:'liangzhu',name:'良渚博物院',region:'浙江',place:'浙江 · 杭州',cat:CATS[1],src:'official',icon:'museum',
+  feats:['VR/3D','手机友好'],
+  summary:'数字展览大厅：水乡泽国、文明圣地、玉魂国魄三个展厅。',
+  teach:'世界遗产阐释、文明起源课程',
+  links:[{t:'数字展览大厅',u:'https://www.lzmuseum.cn/ChangSheZhanLan/index.html',d:'三展厅数字展'}]},
+ {id:'nanbo',name:'南京博物院',region:'江苏',place:'江苏 · 南京',cat:CATS[1],src:'official',icon:'museum',
+  feats:['VR/3D'],
+  summary:'官网线上展览入口，可进入各类数字展。',
+  teach:'民国史专题、数字展分类梳理',
+  links:[{t:'线上展览入口',u:'https://www.njmuseum.com/zh/exhibitionIndex',d:'线上展览列表'}]},
+ {id:'yuanmingyuan',name:'圆明园',region:'北京',place:'北京 · 海淀',cat:CATS[1],src:'official',icon:'palace',
+  feats:['VR/3D','手机友好'],
+  summary:'数字展览馆，含 2D/3D 复原影片。',
+  teach:'遗址复原可视化、历史文化教育',
+  links:[{t:'数字展览馆',u:'https://www.yuanmingyuanpark.cn/ts/szzlg/',d:'2D/3D 复原影片'}]},
+
+ {id:'huangshan',name:'黄山',region:'安徽',place:'安徽 · 黄山',cat:CATS[2],src:'official',icon:'mountain',
+  feats:['数字地图','语音讲解','微信小程序/App','手机友好'],
+  summary:'官方景区导游图；园内智慧导览用微信小程序“智游黄山”，含实时停车场、语音讲解与路线。',
+  teach:'景区动线设计、智慧景区导览系统分析',
+  links:[{t:'官方景区地图（导游图）',u:'https://hsgwh.huangshan.gov.cn/bzzx/jqdt/index.html',d:'官方导游图'}],
+  note:'园内智慧导览：微信小程序“智游黄山”，含实时停车场、语音讲解与路线。'},
+ {id:'xihu',name:'西湖',region:'浙江',place:'浙江 · 杭州',cat:CATS[2],src:'official',icon:'lake',
+  feats:['720°全景','手机友好'],
+  summary:'官方 VR 全景，手指滑动即可环湖游览，也可从“杭州西湖西溪景区”公众号进入。',
+  teach:'环湖线路设计、世界遗产讲解',
+  links:[{t:'官方 VR 全景',u:'https://wgly.hangzhou.gov.cn/art/2023/11/22/art_1229733926_58950740.html',d:'手指滑动环湖游览'}]},
+ {id:'taishan',name:'泰山',region:'山东',place:'山东 · 泰安',cat:CATS[2],src:'official',icon:'mountain',
+  feats:['720°全景','语音讲解','微信小程序/App','手机友好'],
+  summary:'81 个景点 720° VR 全景、电子导游、实时直播，入口在微信服务号“泰山景区”（无独立网页版）。',
+  teach:'山地景区讲解、直播式云导览',
+  links:[],
+  note:'无独立网页版：请在微信中搜索服务号“泰山景区”，进入后使用 81 个景点 720° VR 全景、电子导游与实时直播。'},
+ {id:'pingyao',name:'平遥古城',region:'山西',place:'山西 · 晋中',cat:CATS[2],src:'official',icon:'palace',
+  feats:['720°全景','VR/3D'],
+  summary:'景区多媒体查询系统“VR 逛平遥”，可逐院进入镖局、票号、文庙、城隍庙等。',
+  teach:'古城业态调研、晋商文化讲解',
+  links:[
+    {t:'VR 逛平遥',u:'https://www.pygcshow.cn/vr/',d:'逐院进入镖局、票号、文庙等'},
+    {t:'景区官网',u:'https://m.pingyao888.cn',d:'景区信息'}]},
+ {id:'chinavr',name:'“中国 VR 游”',region:'全国',place:'全国 · 40 余处世界遗产与景点',cat:CATS[2],src:'official',icon:'map',
+  feats:['720°全景','VR/3D','数字地图','语音讲解','手机友好'],
+  summary:'文旅部中国文化网英文版，40 余处景点/世界遗产（故宫、兵马俑、布达拉宫、黄山、九寨沟等），带 3D 地图与语音导览。',
+  teach:'双语导览训练、全国遗产资源总览',
+  links:[{t:'中国 VR 游（英文版）',u:'http://en.chinaculture.org/virtualtoursinchina/',d:'3D 地图 + 语音导览'}]},
+
+ {id:'ncha',name:'国家文物局“博物馆网上展览”',region:'全国',place:'全国 · 官方汇总',cat:CATS[3],src:'official',icon:'grid',
+  feats:['VR/3D','手机友好'],
+  summary:'全国博物馆线上展览的官方汇总入口，找不到单馆时从这里检索。',
+  teach:'全国数字展馆资源检索',
+  links:[{t:'博物馆网上展览平台',u:'http://www.ncha.gov.cn/col/col2337/index.html',d:'官方汇总入口'}]},
+ {id:'baike',name:'百度百科·数字博物馆',region:'全国',place:'全国 · 130 余家馆',cat:CATS[3],src:'third',icon:'grid',
+  feats:['720°全景','VR/3D','手机友好'],
+  summary:'130 余家馆的合集，含云冈石窟、自贡恐龙博物馆等全景馆。',
+  teach:'单馆入口缺失时的补充入口',
+  links:[{t:'百度百科数字博物馆',u:'https://baike.baidu.com/museum',d:'130 余家馆合集'}]},
+ {id:'720',name:'720 云“智慧文旅”',region:'全国',place:'全国 · 用户上传',cat:CATS[3],src:'third',icon:'grid',
+  feats:['720°全景','手机友好'],
+  summary:'大量景区全景漫游（兵马俑、九寨沟、黄山、丽江、鸣沙山月牙泉等），属用户上传内容，非官方出品，适合做素材参考。',
+  teach:'素材参考、全景制作技术学习',
+  links:[{t:'720 云智慧文旅',u:'https://www.720yun.com/galleries?subtype=162&type=44',d:'用户上传，非官方出品'}],
+  note:'非官方出品，引用时需注明来源并核实内容准确性。'}
+];
+
+// ======== 状态 ========
+const state={cat:'全部',q:'',region:'全部',feats:new Set(),sort:'cat',view:'grid'};
+
+function grad(cat){const g=GRAD[cat];return `linear-gradient(135deg,${g[0]},${g[1]})`}
+function pat(i){return PATTERNS[i%PATTERNS.length]}
+function iconSvg(name,cls){return `<svg class="${cls}" viewBox="0 0 60 60">${ICON[name]}</svg>`}
+
+// 初始化：类别、地区、功能
+(function init(){
+  const tabs=['全部',...CATS];
+  document.getElementById('tabs').innerHTML=tabs.map(c=>{
+    const n=c==='全部'?DATA.length:DATA.filter(d=>d.cat===c).length;
+    return `<button class="tab ${c===state.cat?'on':''}" onclick="state.cat='${c}';render()">${c}<small>${n}</small></button>`}).join('');
+  const regs=['全部','重庆',...new Set(DATA.map(d=>d.region))].filter((v,i,a)=>a.indexOf(v)===i);
+  document.getElementById('region').innerHTML=regs.map(r=>`<option value="${r}">${r==='全部'?'全部地区':r}</option>`).join('');
+  document.getElementById('feats').innerHTML=FEATS.map(f=>`<button class="chip" data-f="${f}" onclick="toggleFeat('${f}',this)">${f}</button>`).join('');
+  // 统计
+  const links=DATA.reduce((s,d)=>s+d.links.length,0);
+  const cq=DATA.filter(d=>d.cq).length;
+  document.getElementById('stats').innerHTML=[
+    [DATA.length,'处','数字展馆 / 景区资源'],
+    [links,'个','直达体验入口'],
+    [DATA.filter(d=>d.src==='official').length,'个','官方出品'],
+    [CATS.length,'类','资源分类'],
+    [cq,'处','重庆本地资源']
+  ].map(s=>`<div class="stat"><b>${s[0]}<em>${s[1]}</em></b><span>${s[2]}</span></div>`).join('');
+  render();
+})();
+
+function toggleFeat(f,el){
+  if(state.feats.has(f)){state.feats.delete(f);el.classList.remove('on')}
+  else{state.feats.add(f);el.classList.add('on')}
+  render();
+}
+function setView(v){state.view=v;document.getElementById('vGrid').classList.toggle('on',v==='grid');document.getElementById('vList').classList.toggle('on',v==='list');render()}
+function resetFilters(){
+  state.cat='全部';state.q='';state.region='全部';state.feats.clear();state.sort='cat';
+  document.getElementById('q').value='';document.getElementById('region').value='全部';document.getElementById('sort').value='cat';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('#tabs .tab').forEach((t,i)=>t.classList.toggle('on',i===0));
+  render();
+}
+function goHome(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}
+
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  let list=DATA.filter(d=>
+    (state.cat==='全部'||d.cat===state.cat)&&
+    (state.region==='全部'||d.region===state.region)&&
+    (!q||(d.name+d.place+d.summary+d.cat+d.feats.join()+d.links.map(l=>l.t).join()).toLowerCase().includes(q))&&
+    [...state.feats].every(f=>d.feats.includes(f))
+  );
+  const catIdx=c=>CATS.indexOf(c);
+  list.sort((a,b)=>{
+    if(state.sort==='name')return a.name.localeCompare(b.name,'zh');
+    if(state.sort==='links')return b.links.length-a.links.length;
+    return catIdx(a.cat)-catIdx(b.cat)||a.name.localeCompare(b.name,'zh');
+  });
+  return list;
+}
+
+function render(){
+  const list=filtered();
+  document.getElementById('count').innerHTML=`共 <b>${list.length}</b> 处资源`;
+  const g=document.getElementById('grid');
+  g.className=state.view==='list'?'grid list':'grid';
+  if(!list.length){g.innerHTML='<div class="empty"><b>没有匹配的资源</b>试试放宽筛选条件或更换关键词</div>';return}
+  g.innerHTML=list.map((d,i)=>`
+    <article class="card" style="animation-delay:${Math.min(i*40,400)}ms" onclick="openModal('${d.id}')">
+      <div class="cover" style="background:${grad(d.cat)}">
+        <svg class="pattern" viewBox="0 0 320 100" fill="#fff">${pat(i)}</svg>
+        <span class="cat">${d.cat}</span>
+        <span class="src ${d.src}">${d.src==='official'?'官方':'第三方'}</span>
+        ${iconSvg(d.icon,'icon')}
+      </div>
+      <div class="body">
+        <div class="title"><h3>${d.name}</h3><span class="loc">📍 ${d.place}</span></div>
+        <p class="desc">${d.summary}</p>
+        <div class="tags">${d.cq?'<span class="tag cq">重庆本地</span>':''}${d.feats.map(f=>`<span class="tag">${f}</span>`).join('')}</div>
+        <div class="foot">
+          <span class="links">${d.links.length?`${d.links.length} 个体验入口`:'仅微信端'}</span>
+          <button class="btn ${d.cq?'gold':'pri'}" onclick="event.stopPropagation();${d.links.length?`go(${i},'${d.id}')`:`openModal('${d.id}')`}">${d.links.length?'进入体验 →':'查看说明'}</button>
+        </div>
+      </div>
+    </article>`).join('');
+}
+// 卡片直达：进入该资源第一个（或上次选中）入口
+function go(i,id){const d=DATA.find(x=>x.id===id);const l=d.links[0];window.open(l.u,'_blank')}
+
+// ======== 详情弹窗 ========
+let current=null;
+function openModal(id){
+  const d=DATA.find(x=>x.id===id);if(!d)return;current=d;
+  const m=document.getElementById('modal');
+  m.innerHTML=`
+    <div class="mhead">
+      <div class="cov" style="background:${grad(d.cat)}">${iconSvg(d.icon,'')}</div>
+      <div>
+        <h2>${d.name}${d.cq?' <span class="tag cq" style="vertical-align:middle;margin-left:6px">重庆本地</span>':''}</h2>
+        <div class="loc">📍 ${d.place} · ${d.cat} · ${d.src==='official'?'官方出品':'第三方平台'}</div>
+        <p>${d.summary}</p>
+      </div>
+      <button class="x" onclick="closeModal()" title="关闭">×</button>
+    </div>
+    <div class="mbody">
+      <div>
+        <div class="panel">
+          <h4>资源信息</h4>
+          <dl class="kv">
+            <dt>类别</dt><dd>${d.cat}</dd>
+            <dt>地区</dt><dd>${d.place}</dd>
+            <dt>来源</dt><dd>${d.src==='official'?'官方出品':'第三方平台（非官方出品）'}</dd>
+            <dt>功能</dt><dd>${d.feats.map(f=>`<span class="tag" style="margin:2px 4px 2px 0">${f}</span>`).join('')}</dd>
+            <dt>教学建议</dt><dd>${d.teach}</dd>
+          </dl>
+          ${d.note?`<div class="note">⚠ ${d.note}</div>`:''}
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h4>体验入口（${d.links.length}）</h4>
+          ${d.links.length?`<div class="linklist">${d.links.map((l,i)=>`
+            <div class="linkitem">
+              <span class="ic"><svg viewBox="0 0 24 24"><path d="M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z"/></svg></span>
+              <div><b>${l.t}</b><small>${l.u}</small></div>
+              <button class="btn sec" onclick="preview('${d.id}',${i})">窗口内预览</button>
+              <a class="btn pri" href="${l.u}" target="_blank" rel="noopener">新窗口打开</a>
+            </div>`).join('')}</div>`
+          :'<div class="note">该资源没有独立网页版，请在微信中查找对应小程序或服务号。</div>'}
+          <div class="preview" id="pv"><div class="bar"><span id="pvUrl"></span><span class="spacer"></span><button class="ghost" style="padding:2px 10px" onclick="document.getElementById('pv').classList.remove('show')">收起</button></div><iframe id="pvFrame" src="" title="预览"></iframe></div>
+          <div class="note blue" style="margin-top:12px">部分官网禁止被内嵌显示，若预览区空白，请改用“新窗口打开”。</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('mask').classList.add('show');
+  document.body.style.overflow='hidden';
+  m.scrollTop=0;
+}
+function preview(id,i){
+  const d=DATA.find(x=>x.id===id);const l=d.links[i];
+  const pv=document.getElementById('pv');
+  document.getElementById('pvUrl').textContent=l.u;
+  document.getElementById('pvFrame').src=l.u;
+  pv.classList.add('show');pv.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeModal(){document.getElementById('mask').classList.remove('show');document.body.style.overflow='';const f=document.getElementById('pvFrame');if(f)f.src='';}
+function openBy(id){openModal(id);window.scrollTo({top:0,behavior:'smooth'})}
+function randomPick(){
+  const list=filtered();if(!list.length)return;
+  openModal(list[Math.floor(Math.random()*list.length)].id);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
