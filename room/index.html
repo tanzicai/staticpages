@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>宿舍报修与维修工单系统</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>宿舍报修与维修工单系统</h1>
+        <p>后勤服务中心 · 学生公寓维修管理平台</p>
+      </div>
+    </div>
+    <div class="topbar-tools">
+      <div class="clock-box" id="clockBox"></div>
+      <button type="button" class="btn btn-accent" data-action="fast-forward" title="将系统时间推进 1 小时">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        时间快进
+      </button>
+      <button type="button" class="btn btn-ghost" data-action="reset">重置数据</button>
+    </div>
+  </header>
+
+  <div class="controlbar">
+    <div class="ctrl-group">
+      <span class="ctrl-label">角色</span>
+      <div class="role-tabs" id="roleTabs"></div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">身份</span>
+      <select id="identitySelect" class="select select-compact identity-select" aria-label="选择当前身份"></select>
+    </div>
+    <div class="statbar" id="statBar"></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-title" id="sideTitle">功能导航</div>
+      <nav id="sideNav"></nav>
+      <div class="side-tip" id="sideTip"></div>
+    </aside>
+    <main class="content" id="content"></main>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+  <div id="modalHost"></div>
+
+  <noscript><div class="noscript">请启用 JavaScript 以使用本系统。</div></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
