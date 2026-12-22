@@ -41513,327 +41513,183 @@ ${l?l.split(`
                 </div>
                 <div class="pl-6">
                   <ul class="list-disc list-inside text-slate-300">
-                    ${(u.injection?.stages||Object.values(u.injection_pressure?.phase_setting||{})).map(_=>` < li > $ {
-				_.phase || _.position
-			}: $ {
-				_.pressure
-			} - $ {
-				_.note || _.purpose
-			} < /li>`).join("")} <
-			/ul> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •保压压力： < /span> <
-			span class = "text-white" > $ {
-				u.holding?.range || u.holding_pressure?.range || "40-60MPa"
-			}(推荐: $ {
-				u.holding?.recommended || u.holding_pressure?.recommended || "50MPa"
-			}) < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •保压策略： < /span> <
-			span class = "text-white" > $ {
-				u.holding?.strategy || u.holding_pressure?.strategy || "分段保压"
-			} < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •背压： < /span> <
-			span class = "text-white" > $ {
-				u.back?.range || u.back_pressure?.range || "5-15MPa"
-			}(推荐: $ {
-				u.back?.recommended || u.back_pressure?.recommended || "10MPa"
-			}) < /span> <
-			/div> <
-			/div> <
-			/div>
+                    ${(u.injection?.stages||Object.values(u.injection_pressure?.phase_setting||{})).map(_=>`<li>${_.phase||_.position}: ${_.pressure} - ${_.note||_.purpose}</li>`).join("")}
+                  </ul>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 保压压力：</span>
+                  <span class="text-white">${u.holding?.range||u.holding_pressure?.range||"40-60MPa"} (推荐: ${u.holding?.recommended||u.holding_pressure?.recommended||"50MPa"})</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 保压策略：</span>
+                  <span class="text-white">${u.holding?.strategy||u.holding_pressure?.strategy||"分段保压"}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 背压：</span>
+                  <span class="text-white">${u.back?.range||u.back_pressure?.range||"5-15MPa"} (推荐: ${u.back?.recommended||u.back_pressure?.recommended||"10MPa"})</span>
+                </div>
+              </div>
+            </div>
 
-			<
-			!--速度参数-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【速度】 < /div> <
-			div class = "space-y-2" >
-			<
-			div >
-			<
-			span class = "text-slate-400" > •注射速度： < /span> <
-			span class = "text-white" > $ {
-				d.injection?.range || d.injection_speed?.range || "50-80mm/s"
-			}(推荐: $ {
-				d.injection?.recommended || d.injection_speed?.recommended || "65mm/s"
-			}) < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •螺杆转速： < /span> <
-			span class = "text-white" > $ {
-				d.screw?.range || d.screw_speed?.range || "80-120rpm"
-			}(推荐: $ {
-				d.screw?.recommended || d.screw_speed?.recommended || "100rpm"
-			}) < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •抽胶： < /span> <
-			span class = "text-white" > 距离: $ {
-				d.suckBack?.distance || d.suck_back?.distance || "2-3mm"
-			}, 速度: $ {
-				d.suckBack?.note || d.suck_back?.speed || "低速"
-			} < /span> <
-			/div> <
-			/div> <
-			/div>
+            <!-- 速度参数 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【速度】</div>
+              <div class="space-y-2">
+                <div>
+                  <span class="text-slate-400">• 注射速度：</span>
+                  <span class="text-white">${d.injection?.range||d.injection_speed?.range||"50-80mm/s"} (推荐: ${d.injection?.recommended||d.injection_speed?.recommended||"65mm/s"})</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 螺杆转速：</span>
+                  <span class="text-white">${d.screw?.range||d.screw_speed?.range||"80-120rpm"} (推荐: ${d.screw?.recommended||d.screw_speed?.recommended||"100rpm"})</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 抽胶：</span>
+                  <span class="text-white">距离: ${d.suckBack?.distance||d.suck_back?.distance||"2-3mm"}, 速度: ${d.suckBack?.note||d.suck_back?.speed||"低速"}</span>
+                </div>
+              </div>
+            </div>
 
-			<
-			!--时间参数-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【时间】 < /div> <
-			div class = "space-y-2" >
-			<
-			div >
-			<
-			span class = "text-slate-400" > •注射时间： < /span> <
-			span class = "text-white" > $ {
-				f.injection?.range || f.injection_time || "2-3秒"
-			} < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •保压时间： < /span> <
-			span class = "text-white" > $ {
-				f.holding?.range || f.holding_time?.range || "6-10秒"
-			}(推荐: $ {
-				f.holding?.recommended || f.holding_time?.recommended || "8秒"
-			}) < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •冷却时间： < /span> <
-			span class = "text-white" > $ {
-				f.cooling?.range || f.cooling_time?.range || "12-16秒"
-			}(推荐: $ {
-				f.cooling?.recommended || f.cooling_time?.recommended || "14秒"
-			}) < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •成型周期： < /span> <
-			span class = "text-white" > $ {
-				f.cycle?.total || f.cycle_breakdown?.total_cycle || "30秒"
-			} < /span> <
-			/div> <
-			div class = "pl-6" >
-			<
-			ul class = "list-disc list-inside text-slate-300" >
-			<
-			li > 关模: $ {
-				f.cycle?.moldClosing || f.cycle_breakdown?.mold_closing || "1s"
-			} < /li> <
-			li > 注射 + 保压: $ {
-				f.cycle?.injectionHolding || f.cycle_breakdown?.injection_holding || "4s"
-			} < /li> <
-			li > 冷却: $ {
-				f.cycle?.cooling || f.cycle_breakdown?.cooling || "15s"
-			} < /li> <
-			li > 开模 + 顶出: $ {
-				f.cycle?.moldOpenEject || f.cycle_breakdown?.mold_open_eject || "2s"
-			} < /li> <
-			li > 总周期: $ {
-				f.cycle?.total || f.cycle_breakdown?.total_cycle || "22s"
-			} < /li> <
-			/ul> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •周期状态： < /span> <
-			span class = "text-white" > $ {
-				f.cycle?.status || f.cycle?.target ? `满足小于${f.cycle?.target||"28秒"}目标周期要求` : "满足目标周期要求"
-			} < /span> <
-			/div> <
-			/div> <
-			/div>
+            <!-- 时间参数 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【时间】</div>
+              <div class="space-y-2">
+                <div>
+                  <span class="text-slate-400">• 注射时间：</span>
+                  <span class="text-white">${f.injection?.range||f.injection_time||"2-3秒"}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 保压时间：</span>
+                  <span class="text-white">${f.holding?.range||f.holding_time?.range||"6-10秒"} (推荐: ${f.holding?.recommended||f.holding_time?.recommended||"8秒"})</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 冷却时间：</span>
+                  <span class="text-white">${f.cooling?.range||f.cooling_time?.range||"12-16秒"} (推荐: ${f.cooling?.recommended||f.cooling_time?.recommended||"14秒"})</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 成型周期：</span>
+                  <span class="text-white">${f.cycle?.total||f.cycle_breakdown?.total_cycle||"30秒"}</span>
+                </div>
+                <div class="pl-6">
+                  <ul class="list-disc list-inside text-slate-300">
+                    <li>关模: ${f.cycle?.moldClosing||f.cycle_breakdown?.mold_closing||"1s"}</li>
+                    <li>注射+保压: ${f.cycle?.injectionHolding||f.cycle_breakdown?.injection_holding||"4s"}</li>
+                    <li>冷却: ${f.cycle?.cooling||f.cycle_breakdown?.cooling||"15s"}</li>
+                    <li>开模+顶出: ${f.cycle?.moldOpenEject||f.cycle_breakdown?.mold_open_eject||"2s"}</li>
+                    <li>总周期: ${f.cycle?.total||f.cycle_breakdown?.total_cycle||"22s"}</li>
+                  </ul>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 周期状态：</span>
+                  <span class="text-white">${f.cycle?.status||f.cycle?.target?`满足小于${f.cycle?.target||"28秒"}目标周期要求`:"满足目标周期要求"}</span>
+                </div>
+              </div>
+            </div>
 
-			<
-			!--其他参数-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【其他参数】 < /div> <
-			div class = "space-y-2" >
-			<
-			div >
-			<
-			span class = "text-slate-400" > •保压切换： < /span> <
-			span class = "text-white" > $ {
-				a.otherParameters?.holdPressureSwitch || "位置切换，位置: 98%填充"
-			} < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > •垫料： < /span> <
-			span class = "text-white" > $ {
-				a.otherParameters?.cushion || "2mm-4mm"
-			} < /span> <
-			/div> <
-			/div> <
-			/div>
+            <!-- 其他参数 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【其他参数】</div>
+              <div class="space-y-2">
+                <div>
+                  <span class="text-slate-400">• 保压切换：</span>
+                  <span class="text-white">${a.otherParameters?.holdPressureSwitch||"位置切换，位置: 98%填充"}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">• 垫料：</span>
+                  <span class="text-white">${a.otherParameters?.cushion||"2mm-4mm"}</span>
+                </div>
+              </div>
+            </div>
 
-			<
-			!--缺陷预防策略-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【缺陷预防策略】 < /div> <
-			div class = "space-y-3" >
-			$ {
-				Object.entries(g).map(([_, x]) => `
+            <!-- 缺陷预防策略 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【缺陷预防策略】</div>
+              <div class="space-y-3">
+                ${Object.entries(g).map(([_,x])=>`
                   <div>
                     <span class="text-slate-400 font-medium">${_.replace("_"," ")}：</span>
                     <ul class="list-disc list-inside text-white pl-4 mt-1">
                       ${Array.isArray(x)?x.map(E=>`<li>${E}</li>`).join(""):`<li>${x}</li>`}
                     </ul>
                   </div>
-                `).join("")
-			} <
-			/div> <
-			/div>
+                `).join("")}
+              </div>
+            </div>
 
-			<
-			!--设置检查清单-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【设置检查清单】 < /div> <
-			ul class = "list-disc list-inside text-white space-y-1" >
-			$ {
-				v.map(_ => `<li>${_}</li>`).join("")
-			} <
-			/ul> <
-			/div>
+            <!-- 设置检查清单 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【设置检查清单】</div>
+              <ul class="list-disc list-inside text-white space-y-1">
+                ${v.map(_=>`<li>${_}</li>`).join("")}
+              </ul>
+            </div>
 
-			<
-			!--故障排查指南-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【故障排查指南】 < /div> <
-			div class = "space-y-2" >
-			$ {
-				Object.entries(p).map(([_, x]) => `
+            <!-- 故障排查指南 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【故障排查指南】</div>
+              <div class="space-y-2">
+                ${Object.entries(p).map(([_,x])=>`
                   <div>
                     <span class="text-slate-400 font-medium">${_.replace("_"," ")}：</span>
                     <span class="text-white">${x}</span>
                   </div>
-                `).join("")
-			} <
-			/div> <
-			/div>
+                `).join("")}
+              </div>
+            </div>
 
-			<
-			!--质量指标-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【质量指标】 < /div> <
-			div class = "grid grid-cols-2 gap-4" >
-			$ {
-				Object.entries(m).map(([_, x]) => `
+            <!-- 质量指标 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-4">
+              <div class="text-2xl font-semibold text-white mb-2">【质量指标】</div>
+              <div class="grid grid-cols-2 gap-4">
+                ${Object.entries(m).map(([_,x])=>`
                   <div>
                     <span class="text-slate-400">${_.replace("_"," ")}：</span>
                     <span class="text-white">${x}</span>
                   </div>
-                `).join("")
-			} <
-			/div> <
-			/div>
+                `).join("")}
+              </div>
+            </div>
 
-			<
-			!--推荐来源-- >
-			<
-			div class = "bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-6" >
-			<
-			div class = "text-2xl font-semibold text-white mb-2" > 【推荐来源】 < /div> <
-			div class = "grid grid-cols-2 gap-4" >
-			<
-			div >
-			<
-			span class = "text-slate-400" > 数据点： < /span> <
-			span class = "text-white" > $ {
-				y.data_points || 128
-			} < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > 相似案例： < /span> <
-			span class = "text-white" > $ {
-				y.similar_cases || 27
-			} < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > 置信度： < /span> <
-			span class = "text-white" > $ {
-				Math.round((y.confidence_score || .95) * 100)
-			} % < /span> <
-			/div> <
-			div >
-			<
-			span class = "text-slate-400" > AI模型： < /span> <
-			span class = "text-white" > $ {
-				y.ai_model || "InjectionProcessGPT-v2.3"
-			} < /span> <
-			/div> <
-			/div> <
-			/div>
+            <!-- 推荐来源 -->
+            <div class="bg-slate-900/50 border border-slate-700 rounded-lg p-4 mb-6">
+              <div class="text-2xl font-semibold text-white mb-2">【推荐来源】</div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <span class="text-slate-400">数据点：</span>
+                  <span class="text-white">${y.data_points||128}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">相似案例：</span>
+                  <span class="text-white">${y.similar_cases||27}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">置信度：</span>
+                  <span class="text-white">${Math.round((y.confidence_score||.95)*100)}%</span>
+                </div>
+                <div>
+                  <span class="text-slate-400">AI模型：</span>
+                  <span class="text-white">${y.ai_model||"InjectionProcessGPT-v2.3"}</span>
+                </div>
+              </div>
+            </div>
 
-			<
-			!--操作按钮-- >
-			<
-			div class = "flex gap-4" >
-			<
-			button id = "btn-export"
-		class =
-			"flex-1 bg-orange-600 hover:bg-orange-500 text-white font-semibold py-4 rounded-xl transition-colors flex items-center justify-center gap-2" >
-			<
-			svg class = "w-5 h-5"
-		fill = "none"
-		stroke = "currentColor"
-		viewBox = "0 0 24 24" >
-			<
-			path stroke - linecap = "round"
-		stroke - linejoin = "round"
-		stroke - width = "2"
-		d = "M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /
-			>
-			<
-			/svg>
-		导出工艺卡
-			<
-			/button> <
-			button id = "btn-regenerate"
-		class = "px-6 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-4 rounded-xl transition-colors" >
-			重新生成 <
-			/button> <
-			/div> <
-			/div> <
-			/div> <
-			/div>
-		`,document.getElementById("btn-back")?.addEventListener("click",()=>{Ve.injection.step="input",fo()}),document.getElementById("btn-regenerate")?.addEventListener("click",()=>{Ve.injection.step="input",fo()}),document.getElementById("btn-export")?.addEventListener("click",()=>{PE()})}}async function NE(){Ve.injection.step="analyzing",Ve.injection.streamText="",Ve.injection.progress=0,Ve.injection.result=null,fo();let i=0;const e=setInterval(()=>{i+=10,Ve.injection.progress=i;const t=document.getElementById("progress-bar"),n=document.getElementById("progress-text");t&&(t.style.width=`
-		$ {
-			i
-		} %
-		`);let r="处理中...";i<30?r="分析材料特性...":i<60?r="检索注塑知识库...":i<90?r="计算注塑参数...":r="完成分析...",n&&(n.textContent=r),i===20?Ve.injection.streamText+=`
-		开始分析材料特性...
-			`:i===40?Ve.injection.streamText+=`
-		检索注塑知识库...
-			`:i===60?Ve.injection.streamText+=`
-		计算注塑参数...
-			`:i===80&&(Ve.injection.streamText+=`
-		优化注塑工艺...
-			`);const s=document.getElementById("stream-text");if(s&&(s.textContent=Ve.injection.streamText,requestAnimationFrame(()=>{s.scrollTop=s.scrollHeight})),i>=100){clearInterval(e);const o={materialAnalysis:{name:"ABS＋PTFE纳米粉体＋环氧石墨烯＋玻璃纤维",characteristics:["PTFE纳米粉体(1.5phr）：片层结构延长腐蚀介质渗透路径（提升耐蚀性 ），环氧基团增强与 ABS、玻璃纤维的界面结合力。","环氧石墨烯：自身超疏水性减少冷却液附着填充石墨烯片层间隙，降低渗透通道风险。","玻璃纤维：提提升材料拉伸强度（从 45MPa 增至 65MPa）和模量，满足叶片承载需求，纤维骨架抑制基体因腐蚀导致的微观裂纹扩展。"],specialNotes:"需控制剪切速率避免PTFE分解，⾼光要求需平衡熔体流动性与模具温度，低收缩特性有助于减少缩痕⻛险"},temperature:{barrel:{range:"220℃-260℃",zone_detail:[{zone:"1区(进料)",temp:"225℃"},{zone:"2区",temp:"235℃"},{zone:"3区",temp:"240℃"},{zone:"计量区",temp:"240℃"}]},nozzle:{temperature:"220℃",range:"220℃-235℃"},mold:{temperature:"60℃-70℃",fixed_side:"65℃",moving_side:"60℃"}},pressure:{injection:{range:"80MPa-120MPa",recommended:"100MPa",phase_setting:{"0-90%填充":{position:"0-90%填充",pressure:"120MPa",purpose:"快速填充型腔，保证⾼光⾯成型"},"90%-98%填充":{position:"90%-98%填充",pressure:"90MPa",purpose:"降低压⼒避免⻜边，同时保证型腔完全填充"},"98%-100%填充":{position:"98%-100%填充",pressure:"70MPa",purpose:"保压切换前的缓冲，减少剪切应⼒"}}},holding:{range:"40MPa-60MPa",recommended:"50MPa",strategy:"分段保压：前2秒保持50MPa，后0.5秒线性降⾄30MPa，补偿熔体收缩同时避免⻜边"},back:{range:"3MPa-8MPa",recommended:"5MPa"}},speed:{injection:{range:"80mm/s-120mm/s",recommended:"100mm/s"},screw:{range:"150rpm-250rpm",recommended:"200rpm"},suck_back:{distance:"2mm-3mm",speed:"慢速"}},time:{injection:{range:"0.8s-1.5s"},holding:{range:"2.0s-2.5s",recommended:"2.2s"},cooling:{range:"10s-20s",recommended:"15s"},cycle:{total:"25s",breakdown:{mold_closing:"1s",injection_holding:"4s",cooling:"15s",mold_open_eject:"2s",total_cycle:"22s"}},cycle_status:"总周期22s，满⾜小于28秒⽬标周期要求"},otherParameters:{v_p_switch:{method:"位置切换",position:"98%填充"},cushion:"2mm-4mm"},defectPrevention:{flash_prevention:["严格控制注射压⼒和保压压⼒，避免超过模具锁模⼒","保证模具分型⾯和镶件配合精度，定期清理分型⾯杂物","采⽤分段注射和分段保压策略，在填充后期降低压⼒"],sink_mark_prevention:["采⽤分段保压策略，延⻓保压时间⾄2.5s","保证合适的垫料范围2mm-4mm，确保保压有效传递","提⾼模具温度⾄60℃-70℃，减少熔体冷却速度差异"],high_gloss_strategy:["保持模具表⾯光洁度Ra≤0.04µm，定期抛光","控制模具温度在60℃-70℃，避免熔体冷却过快","采⽤⾼速注射填充，减少熔体在型腔中的停留时间"]},setupChecklist:["检查模具分型⾯和镶件配合精度，确保⽆间隙","清理喷嘴和浇⼝处的冷料，保证熔体流动顺畅","确认模具冷却⽔路畅通，模温均匀稳定","检查螺杆⽌逆阀功能，防⽌熔反流","验证锁模⼒⾜够，避免注射时模具涨开"],troubleshooting:{flash_appears:"降低注射压⼒和保压压⼒，检查模具分型⾯是否有杂物或磨损，确认锁模⼒是否⾜够",sink_mark_appears:"增加保压时间⾄2.5s，提⾼保压压⼒⾄60MPa，检查垫料是否⾜够，确保模具温度均匀",gloss_uneven:"调整模具温度⾄65℃，提⾼注射速度⾄120mm/s，检查模具表⾯是否有划痕或污渍，清理浇⼝处冷料",cycle_too_long:"缩短冷却时间⾄0.5s，提⾼注射速度⾄120mm/s，优化开模顶出动作，减少辅助时间"},qualityIndicators:{surface_gloss:"≥90GU（60°⻆）",dimensional_stability:"±0.1%",sink_mark_depth:"<0.05mm",flash_thickness:"<0.02mm"},recommendationSource:{data_points:128,similar_cases:36,confidence_score:.95,ai_model:"InjectionProcessOptimizer V2.1"},generatedTime:new Date().toISOString().split("T")[0]};Ve.injection.result=o,Ve.injection.step="result",fo()}},300)}function OE(){el()}OE();
+            <!-- 操作按钮 -->
+            <div class="flex gap-4">
+              <button id="btn-export" class="flex-1 bg-orange-600 hover:bg-orange-500 text-white font-semibold py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                导出工艺卡
+              </button>
+              <button id="btn-regenerate" class="px-6 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-4 rounded-xl transition-colors">
+                重新生成
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,document.getElementById("btn-back")?.addEventListener("click",()=>{Ve.injection.step="input",fo()}),document.getElementById("btn-regenerate")?.addEventListener("click",()=>{Ve.injection.step="input",fo()}),document.getElementById("btn-export")?.addEventListener("click",()=>{PE()})}}async function NE(){Ve.injection.step="analyzing",Ve.injection.streamText="",Ve.injection.progress=0,Ve.injection.result=null,fo();let i=0;const e=setInterval(()=>{i+=10,Ve.injection.progress=i;const t=document.getElementById("progress-bar"),n=document.getElementById("progress-text");t&&(t.style.width=`${i}%`);let r="处理中...";i<30?r="分析材料特性...":i<60?r="检索注塑知识库...":i<90?r="计算注塑参数...":r="完成分析...",n&&(n.textContent=r),i===20?Ve.injection.streamText+=`开始分析材料特性...
+`:i===40?Ve.injection.streamText+=`检索注塑知识库...
+`:i===60?Ve.injection.streamText+=`计算注塑参数...
+`:i===80&&(Ve.injection.streamText+=`优化注塑工艺...
+`);const s=document.getElementById("stream-text");if(s&&(s.textContent=Ve.injection.streamText,requestAnimationFrame(()=>{s.scrollTop=s.scrollHeight})),i>=100){clearInterval(e);const o={materialAnalysis:{name:"ABS＋PTFE纳米粉体＋环氧石墨烯＋玻璃纤维",characteristics:["PTFE纳米粉体(1.5phr）：片层结构延长腐蚀介质渗透路径（提升耐蚀性 ），环氧基团增强与 ABS、玻璃纤维的界面结合力。","环氧石墨烯：自身超疏水性减少冷却液附着填充石墨烯片层间隙，降低渗透通道风险。","玻璃纤维：提提升材料拉伸强度（从 45MPa 增至 65MPa）和模量，满足叶片承载需求，纤维骨架抑制基体因腐蚀导致的微观裂纹扩展。"],specialNotes:"需控制剪切速率避免PTFE分解，⾼光要求需平衡熔体流动性与模具温度，低收缩特性有助于减少缩痕⻛险"},temperature:{barrel:{range:"220℃-260℃",zone_detail:[{zone:"1区(进料)",temp:"225℃"},{zone:"2区",temp:"235℃"},{zone:"3区",temp:"240℃"},{zone:"计量区",temp:"240℃"}]},nozzle:{temperature:"220℃",range:"220℃-235℃"},mold:{temperature:"60℃-70℃",fixed_side:"65℃",moving_side:"60℃"}},pressure:{injection:{range:"80MPa-120MPa",recommended:"100MPa",phase_setting:{"0-90%填充":{position:"0-90%填充",pressure:"120MPa",purpose:"快速填充型腔，保证⾼光⾯成型"},"90%-98%填充":{position:"90%-98%填充",pressure:"90MPa",purpose:"降低压⼒避免⻜边，同时保证型腔完全填充"},"98%-100%填充":{position:"98%-100%填充",pressure:"70MPa",purpose:"保压切换前的缓冲，减少剪切应⼒"}}},holding:{range:"40MPa-60MPa",recommended:"50MPa",strategy:"分段保压：前2秒保持50MPa，后0.5秒线性降⾄30MPa，补偿熔体收缩同时避免⻜边"},back:{range:"3MPa-8MPa",recommended:"5MPa"}},speed:{injection:{range:"80mm/s-120mm/s",recommended:"100mm/s"},screw:{range:"150rpm-250rpm",recommended:"200rpm"},suck_back:{distance:"2mm-3mm",speed:"慢速"}},time:{injection:{range:"0.8s-1.5s"},holding:{range:"2.0s-2.5s",recommended:"2.2s"},cooling:{range:"10s-20s",recommended:"15s"},cycle:{total:"25s",breakdown:{mold_closing:"1s",injection_holding:"4s",cooling:"15s",mold_open_eject:"2s",total_cycle:"22s"}},cycle_status:"总周期22s，满⾜小于28秒⽬标周期要求"},otherParameters:{v_p_switch:{method:"位置切换",position:"98%填充"},cushion:"2mm-4mm"},defectPrevention:{flash_prevention:["严格控制注射压⼒和保压压⼒，避免超过模具锁模⼒","保证模具分型⾯和镶件配合精度，定期清理分型⾯杂物","采⽤分段注射和分段保压策略，在填充后期降低压⼒"],sink_mark_prevention:["采⽤分段保压策略，延⻓保压时间⾄2.5s","保证合适的垫料范围2mm-4mm，确保保压有效传递","提⾼模具温度⾄60℃-70℃，减少熔体冷却速度差异"],high_gloss_strategy:["保持模具表⾯光洁度Ra≤0.04µm，定期抛光","控制模具温度在60℃-70℃，避免熔体冷却过快","采⽤⾼速注射填充，减少熔体在型腔中的停留时间"]},setupChecklist:["检查模具分型⾯和镶件配合精度，确保⽆间隙","清理喷嘴和浇⼝处的冷料，保证熔体流动顺畅","确认模具冷却⽔路畅通，模温均匀稳定","检查螺杆⽌逆阀功能，防⽌熔反流","验证锁模⼒⾜够，避免注射时模具涨开"],troubleshooting:{flash_appears:"降低注射压⼒和保压压⼒，检查模具分型⾯是否有杂物或磨损，确认锁模⼒是否⾜够",sink_mark_appears:"增加保压时间⾄2.5s，提⾼保压压⼒⾄60MPa，检查垫料是否⾜够，确保模具温度均匀",gloss_uneven:"调整模具温度⾄65℃，提⾼注射速度⾄120mm/s，检查模具表⾯是否有划痕或污渍，清理浇⼝处冷料",cycle_too_long:"缩短冷却时间⾄0.5s，提⾼注射速度⾄120mm/s，优化开模顶出动作，减少辅助时间"},qualityIndicators:{surface_gloss:"≥90GU（60°⻆）",dimensional_stability:"±0.1%",sink_mark_depth:"<0.05mm",flash_thickness:"<0.02mm"},recommendationSource:{data_points:128,similar_cases:36,confidence_score:.95,ai_model:"InjectionProcessOptimizer V2.1"},generatedTime:new Date().toISOString().split("T")[0]};Ve.injection.result=o,Ve.injection.step="result",fo()}},300)}function OE(){el()}OE();
